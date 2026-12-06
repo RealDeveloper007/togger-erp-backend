@@ -25,6 +25,7 @@ import { EmailModule } from './email/email.module';
 import { LabourModule } from './labour/labour.module';
 import { PurchaseOrdersModule } from './purchase-orders/purchase-orders.module';
 import { PdfModule } from './pdf/pdf.module';
+import { WhatsappModule } from './whatsapp/whatsapp.module';
 import { typeOrmConfig } from './database/typeorm.config';
 
 @Module({
@@ -67,6 +68,7 @@ import { typeOrmConfig } from './database/typeorm.config';
     LabourModule,
     PurchaseOrdersModule,
     PdfModule,
+    WhatsappModule,
   ],
 })
 export class AppModule {}

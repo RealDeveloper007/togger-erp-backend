@@ -126,16 +126,8 @@ let PdfService = PdfService_1 = class PdfService {
     .invoice-status.partially-paid { color:#92400e; background:#fef3c7; }
     .invoice-status.overdue { color:#b91c1c; background:#fee2e2; }
     .invoice-status.cancelled { color:#475569; background:#e2e8f0; }
-    .payment-summary { width:48%; min-width:300px; margin:10px 0 16px auto; padding:12px 15px; border:1px solid #e2e8f0; border-radius:10px; background:#f8fafc; break-inside:avoid; }
-    .payment-summary-row { display:flex; align-items:center; justify-content:space-between; gap:12px; padding:6px 0; }
-    .payment-summary-row + .payment-summary-row { border-top:1px solid #e2e8f0; }
-    .payment-summary .received { color:#047857; font-weight:700; }
-    .payment-summary .due { color:#b91c1c; font-weight:800; }
-    .invoice-details { margin:14px 0; padding:12px 14px; border:1px solid #dbe3ed; border-radius:8px; background:#f8fafc; break-inside:avoid; }
-    .invoice-details h3 { margin:0 0 7px; color:#64748b; font-size:10px; text-transform:uppercase; letter-spacing:.08em; }
-    .invoice-details-grid { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); gap:10px; }
-    .invoice-detail-label { display:block; color:#64748b; font-size:9px; text-transform:uppercase; letter-spacing:.05em; }
-    .invoice-detail-value { font-weight:700; overflow-wrap:anywhere; }
+    .totals tr.received td { color:#047857; font-weight:700; border-top:1px solid #d1fae5; padding-top:8px; }
+    .totals tr.due td { color:#b91c1c; font-size:13px; font-weight:800; background:#fff1f2; padding-top:7px; padding-bottom:7px; }
     .installation { margin-top:10px; padding:12px 14px; border:1px solid #e5e7eb; border-radius:8px; color:#4b5563; }
     .installation h3 { margin:0 0 6px; font-size:10px; text-transform:uppercase; color:#64748b; }
     .note,.terms { margin-top:18px; line-height:1.6; }

@@ -53,6 +53,7 @@ async function bootstrap() {
         .addTag('invoices', 'Invoices & Payments')
         .addTag('reports', 'Reports & Analytics')
         .addTag('settings', 'Company Settings')
+        .addTag('whatsapp', 'WhatsApp Bridge')
         .build();
     const document = swagger_1.SwaggerModule.createDocument(app, config);
     swagger_1.SwaggerModule.setup('api/docs', app, document, {

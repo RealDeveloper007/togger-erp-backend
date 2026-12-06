@@ -34,6 +34,7 @@ const email_module_1 = require("./email/email.module");
 const labour_module_1 = require("./labour/labour.module");
 const purchase_orders_module_1 = require("./purchase-orders/purchase-orders.module");
 const pdf_module_1 = require("./pdf/pdf.module");
+const whatsapp_module_1 = require("./whatsapp/whatsapp.module");
 const typeorm_config_1 = require("./database/typeorm.config");
 let AppModule = class AppModule {
 };
@@ -79,6 +80,7 @@ exports.AppModule = AppModule = __decorate([
             labour_module_1.LabourModule,
             purchase_orders_module_1.PurchaseOrdersModule,
             pdf_module_1.PdfModule,
+            whatsapp_module_1.WhatsappModule,
         ],
     })
 ], AppModule);
