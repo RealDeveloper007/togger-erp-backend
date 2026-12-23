@@ -1,5 +1,6 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
+import { spawn } from 'child_process';
 import { existsSync, readFileSync } from 'fs';
 import { extname, join, resolve } from 'path';
 import { CompanySettings } from '../settings/entities/company-settings.entity';
@@ -10,7 +11,40 @@ export class PdfService {
 
   constructor(private readonly configService: ConfigService) {}
 
+  private renderWithWkhtmltopdf(html: string): Promise<Buffer> {
+    return new Promise((resolvePdf, rejectPdf) => {
+      const proc = spawn('wkhtmltopdf', [
+        '--quiet',
+        '--page-size', 'A4',
+        '--margin-top', '16mm',
+        '--margin-right', '12mm',
+        '--margin-bottom', '16mm',
+        '--margin-left', '12mm',
+        '--encoding', 'utf-8',
+        '-',
+        '-',
+      ]);
+      const chunks: Buffer[] = [];
+      const errChunks: Buffer[] = [];
+      proc.stdout.on('data', (d) => chunks.push(d));
+      proc.stderr.on('data', (d) => errChunks.push(d));
+      proc.on('error', rejectPdf);
+      proc.on('close', (code) => {
+        if (code === 0) return resolvePdf(Buffer.concat(chunks));
+        rejectPdf(new Error(Buffer.concat(errChunks).toString() || `wkhtmltopdf exited with code ${code}`));
+      });
+      proc.stdin.write(html);
+      proc.stdin.end();
+    });
+  }
+
   async renderPdf(html: string): Promise<Buffer> {
+    try {
+      return await this.renderWithWkhtmltopdf(html);
+    } catch (wkErr: any) {
+      this.logger.warn(`wkhtmltopdf unavailable/failed (${wkErr.message}), falling back to Puppeteer`);
+    }
+
     try {
       const puppeteer = await import('puppeteer');
       const browser = await puppeteer.default.launch({
