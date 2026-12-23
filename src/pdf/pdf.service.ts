@@ -17,6 +17,7 @@ export class PdfService {
       const outPath = join(tmpdir(), `toggar-${Date.now()}-${Math.random().toString(36).slice(2)}.pdf`);
       const proc = spawn('wkhtmltopdf', [
         '--quiet',
+        '--lowquality',
         '--page-size', 'A4',
         '--image-dpi', '150',
         '--image-quality', '75',
