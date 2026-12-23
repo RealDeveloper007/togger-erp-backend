@@ -18,6 +18,8 @@ export class PdfService {
       const proc = spawn('wkhtmltopdf', [
         '--quiet',
         '--page-size', 'A4',
+        '--image-dpi', '150',
+        '--image-quality', '75',
         '--margin-top', '16mm',
         '--margin-right', '12mm',
         '--margin-bottom', '16mm',
