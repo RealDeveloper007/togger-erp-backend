@@ -1,7 +1,8 @@
 import { Injectable, Logger } from '@nestjs/common';
 import { ConfigService } from '@nestjs/config';
 import { spawn } from 'child_process';
-import { existsSync, readFileSync } from 'fs';
+import { existsSync, readFileSync, unlinkSync } from 'fs';
+import { tmpdir } from 'os';
 import { extname, join, resolve } from 'path';
 import { CompanySettings } from '../settings/entities/company-settings.entity';
 
@@ -13,6 +14,7 @@ export class PdfService {
 
   private renderWithWkhtmltopdf(html: string): Promise<Buffer> {
     return new Promise((resolvePdf, rejectPdf) => {
+      const outPath = join(tmpdir(), `toggar-${Date.now()}-${Math.random().toString(36).slice(2)}.pdf`);
       const proc = spawn('wkhtmltopdf', [
         '--quiet',
         '--page-size', 'A4',
@@ -22,16 +24,23 @@ export class PdfService {
         '--margin-left', '12mm',
         '--encoding', 'utf-8',
         '-',
-        '-',
+        outPath,
       ]);
-      const chunks: Buffer[] = [];
       const errChunks: Buffer[] = [];
-      proc.stdout.on('data', (d) => chunks.push(d));
       proc.stderr.on('data', (d) => errChunks.push(d));
       proc.on('error', rejectPdf);
       proc.on('close', (code) => {
-        if (code === 0) return resolvePdf(Buffer.concat(chunks));
-        rejectPdf(new Error(Buffer.concat(errChunks).toString() || `wkhtmltopdf exited with code ${code}`));
+        try {
+          if (code === 0 && existsSync(outPath)) {
+            const buf = readFileSync(outPath);
+            unlinkSync(outPath);
+            if (buf.length > 0) return resolvePdf(buf);
+          }
+          if (existsSync(outPath)) unlinkSync(outPath);
+          rejectPdf(new Error(Buffer.concat(errChunks).toString() || `wkhtmltopdf exited with code ${code}`));
+        } catch (e) {
+          rejectPdf(e);
+        }
       });
       proc.stdin.write(html);
       proc.stdin.end();
