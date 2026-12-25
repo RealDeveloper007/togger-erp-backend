@@ -7,6 +7,8 @@ import { Category } from './entities/category.entity';
 import { PaginationDto, paginate } from '../common/dto/pagination.dto';
 import { ProductPriceHistory } from './entities/product-price-history.entity';
 import { StockBalance } from '../inventory/entities/stock-balance.entity';
+import { QuotationAdditionalCharge, QuotationLine } from '../quotations/entities/quotation.entity';
+import { InvoiceLine } from '../invoices/entities/invoice.entity';
 
 @Injectable()
 export class ProductsService {
@@ -149,7 +151,25 @@ export class ProductsService {
   }
 
   async remove(id: string): Promise<void> {
-    await this.findOne(id);
+    const product = await this.findOne(id);
+    const [quotationLineCount, quotationChargeCount, invoiceLineCount] = await Promise.all([
+      this.dataSource.getRepository(QuotationLine).count({ where: { productId: id } }),
+      this.dataSource.getRepository(QuotationAdditionalCharge).count({ where: { productId: id } }),
+      this.dataSource.getRepository(InvoiceLine).count({ where: { productId: id } }),
+    ]);
+    const quotationCount = quotationLineCount + quotationChargeCount;
+    if (quotationCount > 0 || invoiceLineCount > 0) {
+      const parts: string[] = [];
+      if (quotationCount > 0) {
+        parts.push(`${quotationCount} quotation${quotationCount === 1 ? '' : 's'}`);
+      }
+      if (invoiceLineCount > 0) {
+        parts.push(`${invoiceLineCount} invoice${invoiceLineCount === 1 ? '' : 's'}`);
+      }
+      throw new ConflictException(
+        `Cannot delete material “${product.name}”: it is used in ${parts.join(' and ')}. Disable it instead.`,
+      );
+    }
     await this.productRepo.softDelete(id);
   }
 
